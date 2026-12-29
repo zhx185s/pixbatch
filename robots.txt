@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zhx185s.github.io/pixbatch/sitemap.xml

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>图匠 PixBatch — 多平台套图 · 批量图片压缩 · 800×800 白底方图 · 文件夹导入 · 本地离线</title>
+<meta name="description" content="图匠 PixBatch：运行在浏览器里的离线批量图片工作台。整目录导入、多平台套图一次出淘宝/京东/抖音/亚马逊规格、压到目标 KB、800×800 白底方图、水印、批量重命名、ZIP 按规格打包；图片不上传，一次买断。">
+<meta property="og:title" content="图匠 PixBatch — 多平台套图：一次处理成能上架的样子">
+<meta property="og:description" content="多平台套图（主图 + 淘宝/京东/抖音/亚马逊规格）、文件夹整目录导入、压到目标 KB、白底方图、水印、重命名、ZIP；全程本地处理不上传，一次买断。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zhx185s.github.io/pixbatch/assets/og/og-v2.1-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="图匠 PixBatch：图片批量处理本地完成，一次买断，¥49 首发">
+<meta property="og:url" content="https://zhx185s.github.io/pixbatch/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://zhx185s.github.io/pixbatch/">
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0B0D12; --bg2:#0F131B; --panel:#12161F; --panel2:#171C28; --ink:#0d1118;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+  --txt:#E8ECF4; --txt2:#9AA4B8; --txt3:#6B7689;
+  --acc:#7C5CFF; --acc2:#A78BFA; --cyan:#2DD4BF; --ok:#34D399; --warn:#FBBF24;
+  --grad:linear-gradient(100deg,#9C7DFF 0%,#7C5CFF 35%,#2DD4BF 100%);
+  --font:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --wrap:1160px; --r:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;color:var(--txt);font-family:var(--font);font-size:16px;line-height:1.65;
+  background:
+    radial-gradient(1100px 620px at 8% -8%, rgba(124,92,255,.18), transparent 60%),
+    radial-gradient(900px 520px at 100% 2%, rgba(45,212,191,.10), transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--acc2);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:3px;border-radius:8px}
+::selection{background:rgba(124,92,255,.4)}
+.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#CFC4FF;
+  background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.32);border-radius:999px;padding:5px 13px;letter-spacing:.2px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);display:inline-block}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2,h3{line-height:1.22;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+.lead{color:var(--txt2);font-size:17px;line-height:1.75}
+.muted{color:var(--txt3)}
+.small{font-size:13px}
+
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:12px;
+  font-size:15px;font-weight:700;white-space:nowrap;border:1px solid var(--line2);background:rgba(255,255,255,.045);color:var(--txt);
+  transition:background .15s,border-color .15s,transform .08s,box-shadow .15s;text-decoration:none!important}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#8F70FF,#6A4BF0);border-color:rgba(167,139,250,.7);color:#fff;
+  box-shadow:0 8px 24px rgba(124,92,255,.34), inset 0 1px 0 rgba(255,255,255,.24)}
+.btn.primary:hover{background:linear-gradient(180deg,#9d81ff,#7557f3)}
+.btn.ghost{background:transparent}
+.btn.sm{height:36px;padding:0 14px;font-size:13.5px;border-radius:10px}
+.btn.block{width:100%}
+.btn svg{flex:none}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center;
+  background:rgba(11,13,18,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--txt);text-decoration:none!important;flex:none}
+.brand img{width:30px;height:30px;border-radius:9px}
+.brand b{font-size:17px;letter-spacing:.2px}
+.brand span{font-size:13px;color:var(--txt2);font-weight:600;letter-spacing:.4px}
+.nav{display:flex;align-items:center;gap:26px}
+.nav a{color:var(--txt2);font-size:14px;font-weight:500;text-decoration:none}
+.nav a:hover{color:#fff}
+.top-cta{display:flex;align-items:center;gap:8px;flex:none}
+@media (max-width:920px){.nav{display:none}}
+@media (max-width:420px){.brand span{display:none}.top-cta .btn{padding:0 12px;font-size:13px;height:34px}}
+
+/* Hero */
+.hero{padding:76px 0 40px;position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(25px,3.9vw,42px);font-weight:900;letter-spacing:-.02em;line-height:1.26;margin:18px 0 0}
+.hero .lead{margin-top:18px;max-width:540px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.hero-sub{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:20px}
+.hero-sub span{font-size:12.5px;color:var(--txt2);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:4px 11px;border-radius:999px}
+.hero-note{margin-top:14px;font-size:13px;color:var(--txt3)}
+.hero-note a{color:var(--txt2);text-decoration:underline}
+
+/* 浏览器窗口框 + 截图 */
+.shot{position:relative}
+.win{border-radius:16px;border:1px solid rgba(255,255,255,.12);background:#0e1219;overflow:hidden;
+  box-shadow:0 34px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(124,92,255,.08), 0 20px 60px rgba(124,92,255,.16)}
+.win-bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 13px;border-bottom:1px solid var(--line);background:#12161f}
+.win-bar i{width:10px;height:10px;border-radius:50%;background:#2a3040;display:block}
+.win-bar i:nth-child(1){background:#f87171;opacity:.75}.win-bar i:nth-child(2){background:#fbbf24;opacity:.75}.win-bar i:nth-child(3){background:#34d399;opacity:.75}
+.win-bar span{margin-left:10px;font-size:11.5px;color:var(--txt3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win img{width:100%;height:auto}
+.float{position:absolute;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:11px;
+  background:rgba(14,18,26,.9);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);box-shadow:0 14px 34px rgba(0,0,0,.5);white-space:nowrap}
+.float.ok{color:#8EF0C8;border-color:rgba(52,211,153,.42)}
+.float.f1{left:-18px;top:64px}
+.float.f2{right:-14px;bottom:46px;color:#D9CEFF;border-color:rgba(124,92,255,.46)}
+.float.f3{right:18px;top:-14px;color:#FDE68A;border-color:rgba(251,191,36,.4)}
+@media (max-width:1020px){
+  .hero{padding:44px 0 20px}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:34px}
+  .float.f1{left:-6px;top:46px}.float.f2{right:-4px;bottom:24px}.float.f3{right:8px;top:-12px}
+}
+@media (max-width:520px){.float{font-size:11px;padding:6px 9px}.float.f1{left:-4px;top:38px}.float.f2{right:-2px;bottom:16px}.float.f3{display:none}}
+
+/* 通用 section */
+section{padding:84px 0}
+section.tight{padding:54px 0}
+.sec-h{max-width:720px;margin-bottom:34px}
+.sec-h h2{margin-top:14px}
+.sec-h p{margin-top:14px}
+@media (max-width:700px){section{padding:56px 0}section.tight{padding:36px 0}.sec-h{margin-bottom:24px}}
+
+/* 结果对比 */
+.res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:980px){.res-grid{grid-template-columns:minmax(0,1fr)}}
+.res-card{background:linear-gradient(180deg,rgba(23,28,40,.92),rgba(16,20,28,.92));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.res-pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:16px 16px 0}
+.res-pair .pane{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0d1118;aspect-ratio:1/1}
+.res-pair .pane img{width:100%;height:100%;object-fit:cover}
+.res-pair .pane.contain{background:#fff}
+.res-pair .pane.contain img{object-fit:contain;background:#fff}
+.res-pair .arrow{color:var(--txt3);font-size:18px;font-weight:700}
+.res-tag{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;font-family:var(--mono);padding:3px 7px;border-radius:7px;
+  background:rgba(11,13,18,.82);border:1px solid var(--line2);color:var(--txt);white-space:nowrap}
+.res-tag.ok{color:#8EF0C8;border-color:rgba(52,211,153,.42);background:rgba(9,32,24,.86)}
+.res-body{padding:14px 18px 18px}
+.res-body h3{font-size:16.5px}
+.res-body p{margin-top:6px;font-size:13.5px;color:var(--txt2);line-height:1.7}
+.res-body code{font-family:var(--mono);font-size:12.5px;color:#CFC4FF;background:rgba(124,92,255,.12);padding:1px 6px;border-radius:6px}
+.note-line{margin-top:16px;font-size:12.5px;color:var(--txt3)}
+
+/* 功能卡片 */
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:980px){.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.feat-grid{grid-template-columns:minmax(0,1fr)}}
+.feat{background:linear-gradient(180deg,rgba(23,28,40,.9),rgba(16,20,28,.9));border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;display:flex;flex-direction:column}
+.feat .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.34);color:#CFC4FF;margin-bottom:14px}
+.feat h3{font-size:17px}
+.feat p{margin-top:8px;font-size:14px;color:var(--txt2);line-height:1.78}
+.feat .limit{margin-top:12px;font-size:12.5px;color:var(--txt3);border-top:1px dashed var(--line);padding-top:10px}
+.feat .limit b{color:#FDE68A;font-weight:600}
+.feat.wide{grid-column:span 2}
+.feat.full{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:30px;align-items:center;padding:28px 28px 26px}
+.feat.full .feat-shot{margin:0}
+.feat.full .limit{margin-bottom:0}
+@media (max-width:900px){.feat.full{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media (max-width:640px){.feat.wide{grid-column:auto}.feat.full{padding:20px 18px 18px}}
+.feat-shot{margin:16px -6px 0;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#0d1118}
+.feat-shot img{width:100%;height:auto}
+
+/* 步骤 */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+@media (max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{position:relative;padding:22px 22px 20px;border-radius:var(--r);border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.step .n{font-family:var(--mono);font-size:12.5px;font-weight:700;color:#0B0D12;background:var(--grad);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;margin-bottom:12px}
+.step h3{font-size:16.5px}
+.step p{margin-top:7px;font-size:13.5px;color:var(--txt2);line-height:1.75}
+
+/* 对比表 */
+.cmp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(17,21,30,.75)}
+.cmp-table th,.cmp-table td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.6}
+.cmp-table tr:last-child td{border-bottom:0}
+.cmp-table thead th{font-size:13px;color:var(--txt2);font-weight:700;background:rgba(255,255,255,.03);white-space:nowrap}
+.cmp-table thead th.hi{color:#fff;background:rgba(124,92,255,.16)}
+.cmp-table td:first-child{color:var(--txt);font-weight:600;width:24%}
+.cmp-table td{color:var(--txt2)}
+.cmp-table td.hi{color:#E8ECF4;background:rgba(124,92,255,.07);font-weight:600}
+.cmp-table td.yes{color:#8EF0C8}
+.cmp-table td.no{color:#FDA4A4}
+.table-wrap{overflow:hidden}
+@media (max-width:760px){
+  .cmp-table,.cmp-table tbody,.cmp-table tr,.cmp-table td{display:block;width:100%}
+  .cmp-table thead{display:none}
+  .cmp-table{border:0;background:none}
+  .cmp-table tr{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:rgba(17,21,30,.75);overflow:hidden}
+  .cmp-table td{border-bottom:1px solid var(--line);padding:12px 14px;background:none!important}
+  .cmp-table td:first-child{width:auto;font-size:15px;background:rgba(255,255,255,.04)!important;border-bottom:1px solid var(--line)}
+  .cmp-table td::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:700;color:var(--txt3);margin-bottom:3px;letter-spacing:.3px}
+  .cmp-table td:first-child::before{display:none}
+  .cmp-table tr td:last-child{border-bottom:0}
+}
+.honest{margin-top:18px;display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:14px;border:1px solid rgba(251,191,36,.28);background:rgba(251,191,36,.06);font-size:14px;color:#E9DDBB;line-height:1.75}
+.honest b{color:#FDE68A}
+
+/* 定价 */
+.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch;max-width:900px}
+@media (max-width:780px){.price-grid{grid-template-columns:minmax(0,1fr)}}
+.price-card{display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(23,28,40,.95),rgba(15,19,27,.95));padding:28px 26px 26px;position:relative}
+.price-card.pro{border-color:rgba(124,92,255,.55);box-shadow:0 24px 70px rgba(124,92,255,.18), inset 0 1px 0 rgba(255,255,255,.06);
+  background:linear-gradient(180deg,rgba(34,32,62,.9),rgba(17,19,30,.96))}
+.plan-name{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-name h3{font-size:18px}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.g{color:#8EF0C8;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+.pill.v{color:#D9CEFF;background:rgba(124,92,255,.18);border:1px solid rgba(124,92,255,.5)}
+.amount{margin-top:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.amount .cur{font-size:20px;font-weight:800;color:var(--txt2)}
+.amount .num{font-size:46px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.amount .orig{font-size:14px;color:var(--txt3);text-decoration:line-through}
+.amount .per{font-size:13px;color:var(--txt2);margin-left:2px}
+.plan-desc{margin-top:8px;font-size:13.5px;color:var(--txt2);line-height:1.7}
+.plan-list{list-style:none;padding:0;margin:18px 0 22px;display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--txt2);flex:1}
+.plan-list li{display:flex;gap:9px;align-items:flex-start;line-height:1.6}
+.plan-list li svg{flex:none;margin-top:3px;color:var(--ok)}
+.plan-list li.off{color:var(--txt3)}
+.plan-list li.off svg{color:var(--txt3)}
+.plan-list b{color:var(--txt);font-weight:600}
+.plan-cta{display:flex;flex-direction:column;gap:10px}
+.pay-note{margin-top:16px;font-size:13px;color:var(--txt3);line-height:1.7;max-width:820px}
+.pay-note a{color:var(--txt2)}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:900px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:rgba(19,23,33,.8);overflow:hidden}
+.faq summary{list-style:none;cursor:pointer;padding:16px 20px;font-size:15.5px;font-weight:700;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:400;color:var(--txt3);font-size:20px;line-height:1;flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 20px 18px;font-size:14px;color:var(--txt2);line-height:1.8}
+.faq details p code{font-family:var(--mono);font-size:12.5px;color:#CFC4FF;background:rgba(124,92,255,.12);padding:1px 6px;border-radius:6px}
+
+/* 最终 CTA */
+.final{padding:0 0 84px}
+.final-card{position:relative;border-radius:24px;padding:44px 36px;text-align:center;overflow:hidden;
+  border:1px solid rgba(124,92,255,.4);
+  background:
+    radial-gradient(520px 240px at 15% 0%, rgba(124,92,255,.34), transparent 65%),
+    radial-gradient(520px 260px at 88% 100%, rgba(45,212,191,.22), transparent 62%),
+    linear-gradient(180deg,#171b2b,#11141e)}
+.final-card h2{font-size:clamp(24px,3.2vw,34px)}
+.final-card p{margin:12px auto 0;max-width:600px}
+.final-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+@media (max-width:600px){.final-card{padding:32px 18px}}
+
+/* 页脚 */
+footer{border-top:1px solid var(--line);padding:40px 0 46px;background:rgba(9,11,16,.6)}
+.foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.foot-brand{max-width:320px}
+.foot-brand .brand{margin-bottom:10px}
+.foot-brand p{font-size:13px;color:var(--txt3);line-height:1.75}
+.foot-cols{display:flex;gap:52px;flex-wrap:wrap}
+.foot-col h4{margin:0 0 10px;font-size:13px;color:var(--txt2);font-weight:700;letter-spacing:.4px}
+.foot-col a,.foot-col span{display:block;font-size:13.5px;color:var(--txt3);margin:6px 0;text-decoration:none}
+.foot-col a:hover{color:var(--txt)}
+.copy{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--txt3)}
+
+/* 收款弹层 */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px}
+.modal-bg{position:absolute;inset:0;background:rgba(5,7,11,.76);backdrop-filter:blur(6px)}
+.modal-card{position:relative;width:min(520px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:24px 22px 22px;
+  background:linear-gradient(180deg,#1a2030,#12161f);border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.65)}
+.modal-card h3{font-size:18px;padding-right:34px}
+.modal-card .x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:9px;color:var(--txt2);font-size:20px;display:grid;place-items:center}
+.modal-card .x:hover{background:rgba(255,255,255,.08);color:#fff}
+.m-price{margin-top:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.m-price .num{font-size:30px;font-weight:900}
+.m-price .orig{font-size:13px;color:var(--txt3);text-decoration:line-through}
+.m-price span.tag{font-size:12px;color:#8EF0C8;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);padding:2px 8px;border-radius:999px}
+.qr-row{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
+.qr-box{flex:1 1 170px;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.025);text-align:center}
+.qr-box img{width:100%;max-width:220px;margin:0 auto;border-radius:10px;background:#fff}
+.qr-box b{display:block;font-size:13px;margin-top:8px;color:var(--txt2);font-weight:600}
+.qr-empty{border:1.5px dashed rgba(251,191,36,.45);border-radius:14px;padding:18px 16px;margin-top:16px;background:rgba(251,191,36,.06);font-size:13.5px;color:#FDE68A;line-height:1.75}
+.qr-empty b{display:block;font-size:14.5px;margin-bottom:4px;color:#FEF3C7}
+.m-steps{margin:16px 0 0;padding-left:20px;font-size:13.5px;color:var(--txt2);line-height:1.9}
+.m-steps b{color:var(--txt)}
+.m-note{margin-top:12px;font-size:12.5px;color:var(--txt3);line-height:1.7}
+.m-note strong{color:#FDE68A;font-weight:600}
+.m-contact{margin-top:10px;font-size:13.5px;color:var(--txt2);word-break:break-all}
+.m-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* 演示视频 */
+.demo-wrap{position:relative;margin:26px 0 0;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#05070b;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.demo-video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#05070b}
+.demo-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;
+  background:rgba(12,15,22,.82);border:1px solid rgba(167,139,250,.7);color:#fff;font-size:15px;font-weight:700;backdrop-filter:blur(8px);
+  box-shadow:0 14px 40px rgba(0,0,0,.5);transition:background .15s,transform .15s}
+.demo-play:hover{background:rgba(124,92,255,.85);transform:translate(-50%,-50%) scale(1.03)}
+.demo-play[hidden]{display:none}
+.demo-wrap.playing .demo-play{display:none}
+@media (max-width:640px){
+  .demo-play{padding:10px 14px;font-size:13px;gap:6px}
+  .demo-play svg{width:18px;height:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="图匠 PixBatch 首页">
+      <img src="assets/logo/pixbatch-mark.svg" alt="">
+      <b>图匠</b><span>PixBatch</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#results">真实效果</a>
+      <a href="#features">功能</a>
+      <a href="#why">对比</a>
+      <a href="#pricing">定价</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="top-cta">
+      <a class="btn ghost sm" href="app/trial.html">免费试用</a>
+      <a class="btn primary sm" href="#pricing" data-checkout>购买 Pro <span data-price>¥49</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i></i>离线单文件 · 图片不上传 · 一次买断</span>
+        <h1>把一整个文件夹的图片，<br>压到目标 KB、切成白底方图、<br><span class="grad">打好水印改名，一次导出。</span></h1>
+        <p class="lead">图匠 PixBatch 是跑在浏览器里的离线批量图片工作台：拖入整个文件夹，一次处理出<b>主图 + 淘宝 / 京东 / 抖音 / 亚马逊多平台套图</b>，按目标 KB 压缩、切 800×800 白底方图、加水印、批量改名，最后按平台规格分文件夹打包成 ZIP。全程在本机完成，图片不会离开你的电脑。</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="app/trial.html">免费试用（不用注册）
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn" href="#pricing" data-checkout>购买 Pro <span data-price>¥49</span> · 一次买断</a>
+        </div>
+        <div class="hero-sub">
+          <span>拖入文件夹递归导入</span>
+          <span>多平台套图：1 主图 + 4 平台规格</span>
+          <span>压到目标 KB 并标注达标</span>
+          <span>800×800 白底方图</span>
+          <span>自定义预设</span>
+          <span>ZIP 一键导出</span>
+        </div>
+        <p class="hero-note">想先离线用用看？<a href="app/download.html">下载试用版单文件 →</a></p>
+      </div>
+      <div class="shot">
+        <div class="win">
+          <div class="win-bar"><i></i><i></i><i></i><span>图匠PixBatch-Pro.html — 本地离线运行</span></div>
+          <img src="assets/shots/pro-suite-1440.png" width="1440" height="900" alt="图匠 PixBatch Pro v2.1 界面：2 张源图处理出主图 + 4 个平台规格，卡片标注套图 +4，ZIP 按钮为打包下载套图 ZIP">
+        </div>
+        <span class="float ok f3">✓ 套图 +4：淘宝 / 京东 / 抖音 / 亚马逊</span>
+        <span class="float f1">1 张源图 → 主图 + 4 规格</span>
+        <span class="float f2">本地离线处理 · 0 上传</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 真实操作录屏（v2.1） ═══════════ -->
+  <section id="demo" class="tight">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow"><i></i>真实操作录屏 · 示例素材</span>
+        <h2>看一遍：选文件夹 → 多平台套图 → 对比 → 套图 ZIP</h2>
+        <p class="lead">下面这段是图匠 PixBatch Pro v2.1 在真实 Chromium 浏览器里录下来的操作，没有剪辑拼接、没有配音：用示例素材完成一次「多平台套图」导出，约 30 秒。默认静音循环，点画面即可暂停 / 继续。</p>
+      </div>
+      <div class="demo-wrap">
+        <video id="demoVideo" class="demo-video" poster="assets/video/poster.jpg" muted loop playsinline preload="metadata" aria-label="图匠 PixBatch v2.1 真实操作录屏：选择文件夹、应用多平台套图预设、处理、对比预览、打包套图 ZIP">
+          <source src="assets/video/pixbatch-demo-v2.1.webm" type="video/webm">
+          <source src="assets/video/pixbatch-demo-v2.1.mp4" type="video/mp4">
+          你的浏览器不支持内嵌视频，可直接<a href="assets/video/pixbatch-demo-v2.1.mp4">下载观看 mp4</a>。
+        </video>
+        <button class="demo-play" id="demoPlay" type="button" aria-label="播放真实操作录屏">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span>点击播放 · 真实操作录屏</span>
+        </button>
+      </div>
+      <p class="note-line">真实操作录屏 · 示例素材（程序合成的示意图片，非真实商品）· 无配音 · 约 30 秒 · 视频约 3 MB，按需加载不自动下载。</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ 真结果 ═══════════ -->
+  <section id="results">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow"><i></i>不是效果图，是产品实际输出</span>
+        <h2>同一张示例图，三种常用处理</h2>
+        <p class="lead">下面三张「处理后」都是图匠 PixBatch Pro 对同一张 1600×1067、531 KB 的示例图实际跑出来的文件，体积与尺寸直接读自输出文件。</p>
+      </div>
+      <div class="res-grid">
+        <article class="res-card">
+          <div class="res-pair">
+            <div class="pane"><img src="assets/demo/before-1600x1067.jpg" alt="示例图原图 1600×1067" loading="lazy"><span class="res-tag">原图 1600×1067 · 531 KB</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="pane contain"><img src="assets/demo/after-square-800x800.jpg" alt="处理为 800×800 白底方图" loading="lazy"><span class="res-tag ok">800×800 · 47 KB</span></div>
+          </div>
+          <div class="res-body">
+            <h3>电商 800×800 白底方图</h3>
+            <p>预设「电商白底方图 800×800」：等比缩放、居中留白、纯白底，输出真实 800×800 JPG。不是缩长边，也不会拉伸变形。</p>
+          </div>
+        </article>
+        <article class="res-card">
+          <div class="res-pair">
+            <div class="pane"><img src="assets/demo/before-1600x1067.jpg" alt="示例图原图 531 KB" loading="lazy"><span class="res-tag">原图 531 KB</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="pane"><img src="assets/demo/after-target-180kb.jpg" alt="压缩到 180KB 以内" loading="lazy"><span class="res-tag ok">✓ ≤180 KB · 实际 169 KB</span></div>
+          </div>
+          <div class="res-body">
+            <h3>压到目标体积（KB）</h3>
+            <p>填 <code>180</code>，自动调质量、必要时再缩尺寸，卡片直接标「✓ ≤180KB 达标」；压不到会如实写「未达标 / 最小多少 KB」，不会假装成功。</p>
+          </div>
+        </article>
+        <article class="res-card">
+          <div class="res-pair">
+            <div class="pane"><img src="assets/demo/before-1600x1067.jpg" alt="示例图原图" loading="lazy"><span class="res-tag">原图 JPG · 531 KB</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="pane contain"><img src="assets/demo/after-watermark.webp" alt="加水印并转为 WebP" loading="lazy"><span class="res-tag ok">WebP 水印版 · 166 KB</span></div>
+          </div>
+          <div class="res-body">
+            <h3>水印 + 转 WebP</h3>
+            <p>文字/图片水印可设九宫格位置、不透明度、大小、平铺；同时转 WebP 输出，体积再降一档。</p>
+          </div>
+        </article>
+      </div>
+      <p class="note-line">说明：示例图为程序合成的示意图（非真实商品），三张「处理后」均为产品实际输出文件；你的图片效果与体积取决于原图内容。</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ 功能 ═══════════ -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow"><i></i>核心功能</span>
+        <h2>不只是压缩：把上新前重复的图片整理，一条流程走完</h2>
+        <p class="lead">每个功能都真测过：下面写的限制会明确标出来，没做的不会写成已做。</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat wide">
+          <div class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/></svg></div>
+          <h3>整目录导入：拖入文件夹，递归读取所有子目录</h3>
+          <p>把文件夹直接拖进窗口，会递归读取子目录里的图片并保留相对路径；也可以点「选择文件夹」。同一个文件重复导入自动跳过，非图片文件（.txt / .pdf 等）忽略并计数，HEIC / RAW 等浏览器解不了的文件会单独列出错误提示，不会悄悄漏掉。</p>
+          <p class="limit"><b>限制</b>：文件夹拖拽递归导入在 Chrome / Edge 桌面版支持最完整；「选择文件夹」按钮依赖浏览器的 webkitdirectory 支持。</p>
+          <div class="feat-shot"><img src="assets/shots/pro-folder-import-1440.png" width="1440" height="900" alt="文件夹整目录导入截图：队列显示 shop/main、shop/detail 等相对路径，HEIC 文件单独提示无法解码，7 张成功输出 800×800 方图" loading="lazy"></div>
+        </article>
+        <article class="feat full suite-card">
+          <div class="feat-text">
+            <div class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div>
+            <h3>多平台套图：一张主图，顺手出齐 4 个平台规格</h3>
+            <p>打开「多平台套图」开关，勾选需要的平台规格（默认：淘宝 / 天猫白底 800×800、京东白底 1000×1000、抖音商城 / 视频号 1080×1080、亚马逊 2000×2000，边长 200–3000px 可改），点一次「开始处理」，每张源图会输出<b>主输出 + 各平台白底方图</b>；ZIP 里按 <code>800x800-电商白底-淘宝天猫/</code>、<code>1000x1000-电商白底-京东/</code> 这样分文件夹，文件名沿用重命名模板。以前要重复改 4 遍尺寸、导 4 次，现在一次出齐。</p>
+            <p class="limit"><b>说明</b>：规格为常见参考，最终以各平台最新规则为准；与各平台无官方关联或认证。套图规格固定为白底方图 JPG（质量 88），「目标体积」只作用于主输出；套图 1 张 = 1 + N 份输出，建议每批 ≤ 60 张。多平台套图为 Pro 功能，试用版可见入口但不能导出。</p>
+          </div>
+          <div class="feat-shot"><img src="assets/shots/pro-suite-1440.png" width="1440" height="900" alt="多平台套图处理完成界面：2 张源图各出主输出 + 4 个规格，卡片有套图 +4 角标和另含 4 个规格说明" loading="lazy"></div>
+        </article>
+        <article class="feat">
+          <div class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V6M4 18h16"/><path d="M8 14l3-4 3 3 4-6"/></svg></div>
+          <h3>压到目标 KB，并标注是否达标</h3>
+          <p>勾选「压缩到目标体积」填 KB：JPG / WebP 自动二分调质量，压不到时再等比缩小尺寸。每张卡片直接显示「✓ ≤N KB 达标」或「未达标：最小 X KB」，顶部汇总「目标达标 6/6」。</p>
+          <p class="limit"><b>说明</b>：PNG 是无损格式，不支持目标体积压缩，选 PNG 时开关会禁用并提示；「原格式」下 PNG 源会逐张注明已按原质量输出。</p>
+          <div class="feat-shot"><img src="assets/shots/pro-target-180kb-1440.png" width="1440" height="900" alt="目标体积压缩：6 张图全部标注 ≤180KB 达标" loading="lazy"></div>
+        </article>
+        <article class="feat">
+          <div class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8v8H8z"/></svg></div>
+          <h3>800×800 白底方图 + 常用预设</h3>
+          <p>新建 N×N 画布（默认 800），填充背景色（默认纯白），原图等比缩放后居中放置——空出来的就是白底，不裁内容、不拉伸。</p>
+          <p class="limit">内置 9 个预设：电商白底方图 800×800、多平台套图（4 规格）、电商主图 长边 800、小红书 1242、头像 512 PNG、网页 Hero 1920、微信压缩 1080、仅压缩不改尺寸、压到 200KB 以内。</p>
+        </article>
+        <article class="feat">
+          <div class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14" transform="rotate(45 12 12)"/><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg></div>
+          <h3>自定义预设：把常用参数存起来</h3>
+          <p>调好格式、质量、目标体积、尺寸、水印与命名模板后，给它起个名字点「保存」，下次点一下就能套用；预设只保存在你自己的浏览器里（localStorage），可随时删除。</p>
+          <p class="limit">最多保存 20 个自定义预设；换浏览器或清空站点数据后不保留。</p>
+        </article>
+        <article class="feat">
+          <div class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M16 14l2.5 2.5L22 13"/></svg></div>
+          <h3>水印 · 批量重命名 · 格式转换</h3>
+          <p>文字或图片水印：九宫格定位、不透明度、大小、颜色、平铺整图。重命名模板支持 <code>{name} {w} {h} {index} {format} {date}</code>。JPG / PNG / WebP 互转，PNG 透明区域按背景色填充。</p>
+          <p class="limit">单个结果可下载；全部结果一键 ZIP 打包，开启多平台套图后 ZIP 会按平台规格分文件夹（Pro）。</p>
+        </article>
+        <article class="feat full">
+          <div class="feat-text">
+            <div class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4.5"/></svg></div>
+            <h3>本地离线，买断即用</h3>
+            <p>Pro 就是一个 <code>图匠PixBatch-Pro.html</code> 单文件：双击用浏览器打开，不装软件、不注册账号、不联网、无统计埋点。所有解码 / 缩放 / 压缩 / 水印 / 打包都在你本机 Canvas 完成，重新编码时 EXIF / GPS 等元数据随之移除。买断后不订阅、不自动续费、不绑设备、无需授权码。</p>
+            <p class="limit"><b>说明</b>：单文件交付，换电脑复制过去即可继续用；v2.x 小版本更新免费。手机浏览器可看但不适合批量处理。</p>
+          </div>
+          <div class="feat-shot"><img src="assets/shots/pro-compare-modal-1440.png" width="1440" height="900" alt="前后对比滑块弹窗：原图与处理后叠放对比" loading="lazy"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 步骤 ═══════════ -->
+  <section class="tight">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow"><i></i>使用方式</span>
+        <h2>三步出图，不用看教程</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>拖入图片或整个文件夹</h3><p>支持 JPG / PNG / WebP / GIF / BMP / AVIF（以浏览器能解码为准），也能 Ctrl / ⌘ + V 粘贴截图。</p></div>
+        <div class="step"><span class="n">2</span><h3>选预设 / 开多平台套图，调目标 KB</h3><p>常用场景点一下预设；要出多平台规格就打开「多平台套图」勾选规格，再按要求调目标 KB、方图尺寸或水印。</p></div>
+        <div class="step"><span class="n">3</span><h3>开始处理，单张或套图 ZIP 导出</h3><p>点结果缩略图看主输出前后对比；Pro 可一键打包 ZIP——开启套图时 ZIP 内按平台规格分文件夹（单批最高 300 张）。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 对比 ═══════════ -->
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow"><i></i>诚实对比</span>
+        <h2>为什么不用在线压缩网站，<br>或者 PS 手动做？</h2>
+        <p class="lead">在线工具方便，但要先把图片传给别人；PS 什么都能做，但每张重复改画布、居中、导出、改名很费时间。图匠 PixBatch 只解决中间那段「批量整理」。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr><th>需求</th><th>在线压缩网站</th><th>Photoshop 手动</th><th class="hi">图匠 PixBatch Pro</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>图片是否离开本机</td>
+              <td data-label="在线压缩网站" class="no">要上传到对方服务器</td>
+              <td data-label="Photoshop 手动" class="yes">本地</td>
+              <td data-label="图匠 PixBatch Pro" class="hi yes">本地，不上传</td>
+            </tr>
+            <tr>
+              <td>整个文件夹批量处理</td>
+              <td data-label="在线压缩网站">多为逐张或有限批量</td>
+              <td data-label="Photoshop 手动" class="no">需动作 / 脚本，自己搭</td>
+              <td data-label="图匠 PixBatch Pro" class="hi">拖入文件夹递归导入，重复自动跳过</td>
+            </tr>
+            <tr>
+              <td>压到「不超过 200KB」</td>
+              <td data-label="在线压缩网站">常见只有固定档位</td>
+              <td data-label="Photoshop 手动" class="no">导出时反复试值</td>
+              <td data-label="图匠 PixBatch Pro" class="hi">填目标 KB，自动调质量 / 缩尺寸并标注是否达标</td>
+            </tr>
+            <tr>
+              <td>800×800 白底方图</td>
+              <td data-label="在线压缩网站" class="no">少有此功能</td>
+              <td data-label="Photoshop 手动" class="no">每张改画布 → 居中 → 填白 → 导出</td>
+              <td data-label="图匠 PixBatch Pro" class="hi">内置预设，批量一次出真实 800×800</td>
+            </tr>
+            <tr>
+              <td>一次出齐多平台规格</td>
+              <td data-label="在线压缩网站" class="no">逐张改尺寸反复导</td>
+              <td data-label="Photoshop 手动" class="no">4 个平台改 4 遍尺寸、导 4 次</td>
+              <td data-label="图匠 PixBatch Pro" class="hi">多平台套图：1 次处理出主图 + 4 平台规格，ZIP 按规格分文件夹</td>
+            </tr>
+            <tr>
+              <td>水印 + 重命名 + ZIP 一条龙</td>
+              <td data-label="在线压缩网站" class="no">多工具来回倒</td>
+              <td data-label="Photoshop 手动" class="no">逐项手动</td>
+              <td data-label="图匠 PixBatch Pro" class="hi">同一界面完成</td>
+            </tr>
+            <tr>
+              <td>价格 / 授权</td>
+              <td data-label="在线压缩网站">订阅或看广告</td>
+              <td data-label="Photoshop 手动" class="no">订阅制</td>
+              <td data-label="图匠 PixBatch Pro" class="hi">一次买断（首发 ¥49），不订阅</td>
+            </tr>
+            <tr>
+              <td>断网可用</td>
+              <td data-label="在线压缩网站" class="no">不行</td>
+              <td data-label="Photoshop 手动" class="yes">可以</td>
+              <td data-label="图匠 PixBatch Pro" class="hi yes">可以（单个 HTML 文件）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="honest">
+        <span aria-hidden="true">ℹ️</span>
+        <div><b>它不做什么：</b>不做图层、蒙版、液化、RAW 精细调色，也不是修图软件。需要这些请用 Photoshop / Lightroom；图匠 PixBatch 只负责把「上新前重复、可批量」的图片整理一次做完。另外它面向电脑浏览器：手机可用但界面按桌面设计，批量处理请用电脑。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 定价 ═══════════ -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow"><i></i>定价</span>
+        <h2>先免费试用，确认顺手再买断</h2>
+        <p class="lead">不订阅、不自动续费、不绑设备。Pro 是单个离线 HTML 文件，买完复制到哪台电脑都能用。</p>
+      </div>
+      <div class="price-grid">
+        <div class="price-card">
+          <div class="plan-name"><h3>免费试用版</h3><span class="pill g">¥0 · 先试用</span></div>
+          <div class="amount"><span class="cur">¥</span><span class="num">0</span><span class="per">/ 永久试用</span></div>
+          <p class="plan-desc">核心功能都能试，限制在批量数量、ZIP 与多平台套图。</p>
+          <ul class="plan-list">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span>文件夹整目录导入、目标体积压缩、800×800 白底方图</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span>全部 8 个内置预设 + 自定义预设、水印、重命名、对比预览</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span>单张下载结果，本地离线处理</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>单批最多 5 张</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>不含 ZIP 打包下载</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>不含多平台套图导出（入口可见，Pro 解锁）</span></li>
+          </ul>
+          <div class="plan-cta">
+            <a class="btn block" href="app/trial.html">立即在线试用</a>
+            <a class="btn ghost block" href="app/download.html">下载试用版单文件</a>
+          </div>
+        </div>
+        <div class="price-card pro">
+          <div class="plan-name"><h3>Pro 完整版</h3><span class="pill v">一次买断 · 推荐</span></div>
+          <div class="amount"><span class="cur">¥</span><span class="num" data-price data-bare="1">49</span><span class="orig" data-price-orig>原价 ¥79</span><span class="per">/ 一次买断</span></div>
+          <p class="plan-desc">解锁多平台套图、批量上限与 ZIP 打包，其余功能与试用版一致，买断即用。</p>
+          <ul class="plan-list">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span><b>多平台套图</b>：一次出主图 + 淘宝 / 京东 / 抖音 / 亚马逊规格，ZIP 按规格分文件夹</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span><b>单批最高 300 张</b>，一键 <b>ZIP 打包</b>下载全部结果</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span>文件夹导入、目标体积、白底方图、自定义预设、水印、重命名全部可用</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span>单个 <code>图匠PixBatch-Pro.html</code> 离线文件，<b>无需授权码</b>，不绑设备</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg><span>v2.x 小版本免费更新 · 7 天无理由退款</span></li>
+          </ul>
+          <div class="plan-cta">
+            <a class="btn primary block" href="#pricing" data-checkout>购买 Pro <span data-price>¥49</span></a>
+            <a class="btn ghost block" href="app/trial.html">先免费试用</a>
+          </div>
+        </div>
+      </div>
+      <p class="pay-note" id="payNote">付款说明加载中…</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ FAQ ═══════════ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow"><i></i>常见问题</span>
+        <h2>购买、使用与边界</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>会上传我的图片吗？需要联网吗？</summary>
+          <p>不会上传，也不需要联网。所有解码、缩放、压缩、水印、打包都在你当前浏览器的本地内存里用 Canvas 完成；页面没有后端接口、没有统计脚本，断网也能用。</p>
+        </details>
+        <details>
+          <summary>Windows 和 Mac 都能用吗？</summary>
+          <p>都能用：Chrome / Edge / Safari 新版浏览器双击打开单个 HTML 即可。文件夹拖拽递归导入在 Chrome / Edge 桌面版支持最完整；「选择文件夹」按钮依赖浏览器的 webkitdirectory 支持。手机上不建议做批量处理，390px 窄屏可以正常查看与操作单张，但界面是按桌面三栏设计的。</p>
+        </details>
+        <details>
+          <summary>支持哪些图片格式？</summary>
+          <p>输入：浏览器能解码的 JPG、PNG、WebP、GIF（取首帧）、BMP、AVIF；HEIC、RAW 等浏览器解不了的格式会逐个提示无法解码，不会静默丢弃。输出：JPG / PNG / WebP，或「原格式」（PNG / WebP 保持，其余输出 JPG）。</p>
+        </details>
+        <details>
+          <summary>为什么 PNG 不能设目标体积？</summary>
+          <p>PNG 是无损压缩，没有质量参数可调，体积只能靠改尺寸。所以目标体积只对 JPG / WebP 生效：格式选 PNG 时开关会被禁用并给出说明；「原格式」批量处理时，PNG 源会单独标注「不支持目标体积压缩，已按原质量输出」，同一批里的 JPG / WebP 照常压缩。真的需要压到很小，建议输出 WebP。</p>
+        </details>
+        <details>
+          <summary>800×800 方图是怎么处理的？会裁掉内容吗？</summary>
+          <p>不会。程序新建 800×800 画布并填充背景色（默认纯白），把原图等比缩放后居中放进去，空出来的部分就是白底；横图上下留白、竖图左右留白，内容完整不被裁切，也不会拉伸变形。</p>
+        </details>
+        <details>
+          <summary>多平台套图是什么？会多占多少空间？</summary>
+          <p>Pro 的「多平台套图」会把一张源图一次处理成：主输出（按你选的格式 / 尺寸 / 目标 KB）+ 你勾选的平台规格（默认淘宝 / 天猫 800×800、京东 1000×1000、抖音商城 / 视频号 1080×1080、亚马逊 2000×2000，边长 200–3000px 可改）。规格固定输出白底方图 JPG（质量 88），「目标体积」只作用于主输出，不会套到规格上；打包 ZIP 时按 <code>800x800-电商白底-淘宝天猫/xxx.jpg</code> 这样分文件夹，文件名沿用重命名模板。1 张源图 = 1 + N 份输出，内存与 ZIP 体积约为 N+1 倍，套图建议每批 ≤ 60 张。规格只是常见参考，最终以各平台最新规则为准，与各平台无官方关联或认证。</p>
+        </details>
+        <details>
+          <summary>买了之后怎么用？换电脑还能用吗？</summary>
+          <p>买断后你拿到的是单个文件 <code>图匠PixBatch-Pro.html</code>：复制到任何一台电脑，双击用浏览器打开就是完整 Pro，无需授权码、无需登录、不绑定设备。它不是订阅，不会到期失效。</p>
+        </details>
+        <details>
+          <summary>怎么付款、多久发货？</summary>
+          <p>由本站配置决定：如果站点填写了平台结账链接，点「购买 Pro」会直接跳转到结账页，由平台自动交付 Pro 文件；如果站点配置的是收款码，扫码付款后凭付款凭证联系卖家，人工核对后发放（页面会如实写明「凭付款凭证人工发放」，没有接入自动验单，不会伪装成自动发货）。</p>
+        </details>
+        <details>
+          <summary>能退款吗？以后更新收费吗？</summary>
+          <p>购买后 7 天内，如果工具无法在你的电脑正常使用，可凭订单 / 付款凭证申请全额退款（详见<a href="legal.html#refund">退款条款</a>）。数字文件一经发放无法收回，建议先下载免费试用版确认够用再买。v2.x 小版本更新免费；如果未来有跨大版本收费，会提前说明，不强制升级、不影响你已有的 Pro 文件。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 最终 CTA ═══════════ -->
+  <section class="final">
+    <div class="wrap">
+      <div class="final-card">
+        <span class="eyebrow"><i></i>先试再买</span>
+        <h2 style="margin-top:14px">把 5 张图拖进去试试，<span class="grad">好用再买断。</span></h2>
+        <p class="lead">免费试用版不用注册、不用留手机号，打开就能用；Pro 一次买断 <b data-price>¥49</b>，含多平台套图与 ZIP，单文件离线，没有订阅。</p>
+        <div class="final-cta">
+          <a class="btn primary" href="app/trial.html">免费试用</a>
+          <a class="btn" href="#pricing" data-checkout>购买 Pro <span data-price>¥49</span></a>
+          <a class="btn ghost" href="app/download.html">下载试用版</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img src="assets/logo/pixbatch-mark.svg" alt=""><b>图匠</b><span>PixBatch</span></a>
+        <p>跑在浏览器里的离线批量图片工作台。图片不上传、无账号、无订阅，一个 HTML 文件买断即用。</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>产品</h4>
+          <a href="app/trial.html">免费试用</a>
+          <a href="app/download.html">下载试用版</a>
+          <a href="#pricing" data-checkout>购买 Pro</a>
+        </div>
+        <div class="foot-col">
+          <h4>说明</h4>
+          <a href="legal.html">服务条款 · 隐私 · 退款</a>
+          <a href="#why">为什么不用在线压缩</a>
+          <a href="#faq">常见问题</a>
+        </div>
+        <div class="foot-col">
+          <h4>联系</h4>
+          <span id="footContact">见购买页内说明</span>
+        </div>
+      </div>
+    </div>
+    <div class="copy">
+      <span>© 2026 图匠 PixBatch · v2.1.0</span>
+      <span>本站不收集、不存储你的图片：图片只在你自己的浏览器里处理。</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 收款弹层（checkoutUrl 为空时使用） -->
+<div class="modal" id="checkoutModal" hidden role="dialog" aria-modal="true" aria-labelledby="ckTitle">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="x" data-close aria-label="关闭" type="button">×</button>
+    <h3 id="ckTitle">购买图匠 PixBatch Pro 完整版</h3>
+    <div class="m-price"><span class="num" data-price>¥49</span><span class="orig" data-price-orig>原价 ¥79</span><span class="tag">一次买断 · 不订阅</span></div>
+    <div id="qrArea"></div>
+    <div id="paySteps"></div>
+    <p class="m-note" id="mNote"></p>
+    <p class="m-contact" id="mContact" hidden></p>
+    <div class="m-actions">
+      <button class="btn ghost sm" type="button" data-close>关闭</button>
+      <a class="btn sm" href="app/download.html">先下载免费试用版</a>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DEFAULTS = { checkoutUrl: '', wechatQr: '', alipayQr: '', price: 49, priceOriginal: 79, contact: '', contactEmail: '', deliveryNote: '付款后请保留付款凭证并联系卖家，人工核对后发放 Pro 完整版文件（图匠PixBatch-Pro.html）。' };
+  var raw = (typeof window.PIXBATCH_CONFIG === 'object' && window.PIXBATCH_CONFIG) ? window.PIXBATCH_CONFIG : {};
+  var C = {};
+  Object.keys(DEFAULTS).forEach(function (k) { C[k] = (raw[k] === undefined || raw[k] === null || raw[k] === '') ? DEFAULTS[k] : raw[k]; });
+  C.checkoutUrl = String(raw.checkoutUrl || '').trim();
+  C.wechatQr = String(raw.wechatQr || '').trim();
+  C.alipayQr = String(raw.alipayQr || '').trim();
+  C.contact = String(raw.contact || '').trim();
+  C.contactEmail = String(raw.contactEmail || '').trim();
+  C.deliveryNote = String(raw.deliveryNote || '').trim() || DEFAULTS.deliveryNote;
+  C.price = Number(raw.price) > 0 ? Number(raw.price) : DEFAULTS.price;
+  C.priceOriginal = Number(raw.priceOriginal) > 0 ? Number(raw.priceOriginal) : DEFAULTS.priceOriginal;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // 价格同步
+  $$('[data-price]').forEach(function (el) { el.textContent = (el.getAttribute('data-bare') ? '' : '¥') + C.price; });
+  $$('[data-price-orig]').forEach(function (el) {
+    if (C.priceOriginal > C.price) el.textContent = '原价 ¥' + C.priceOriginal; else el.hidden = true;
+  });
+
+  // 购买按钮：有 checkoutUrl 直接跳转；否则打开内嵌收款弹层
+  $$('[data-checkout]').forEach(function (el) {
+    if (C.checkoutUrl) {
+      el.setAttribute('href', C.checkoutUrl);
+      el.setAttribute('target', '_blank');
+      el.setAttribute('rel', 'noopener');
+    } else {
+      el.setAttribute('href', '#pricing');
+      el.addEventListener('click', function (e) { e.preventDefault(); openCheckout(); });
+    }
+  });
+
+  // 付款说明文案（定价区）
+  var payNote = $('#payNote');
+  if (C.checkoutUrl) {
+    payNote.textContent = '付款方式：点击「购买 Pro」将跳转到平台结账页，由平台自动交付 Pro 文件（以结账页实际价格为准）；不订阅、不自动续费。';
+  } else if (C.wechatQr || C.alipayQr) {
+    payNote.innerHTML = '付款方式：点击「购买 Pro」打开收款弹层，扫码支付 <b>¥' + C.price + '</b> 后，凭付款凭证联系卖家人工发放 Pro 文件（<b>凭付款凭证人工发放，非自动验单</b>）。';
+  } else {
+    payNote.innerHTML = '购买通道尚未配置：购买入口正在接入中，当前可先 <a href="app/trial.html">免费试用</a> 或 <a href="app/download.html">下载试用版</a>。';
+  }
+
+  // 联系方式
+  var fc = $('#footContact');
+  if (C.contact && C.contactEmail) fc.innerHTML = '<a href="mailto:' + esc(C.contactEmail) + '">' + esc(C.contactEmail) + '</a><span>' + esc(C.contact) + '</span>';
+  else if (C.contactEmail) fc.innerHTML = '<a href="mailto:' + esc(C.contactEmail) + '">' + esc(C.contactEmail) + '</a>';
+  else if (C.contact) fc.textContent = C.contact;
+  else fc.textContent = '见购买页内说明';
+
+  // 收款弹层内容
+  function buildCheckout() {
+    var qr = $('#qrArea'), steps = $('#paySteps'), note = $('#mNote'), contact = $('#mContact');
+    var html = '';
+    var hasQr = false;
+    if (C.wechatQr) { hasQr = true; html += '<div class="qr-box"><img src="' + esc(C.wechatQr) + '" alt="微信收款码" data-qr="wechatQr"><b>微信扫码支付 ¥' + C.price + '</b></div>'; }
+    if (C.alipayQr) { hasQr = true; html += '<div class="qr-box"><img src="' + esc(C.alipayQr) + '" alt="支付宝收款码" data-qr="alipayQr"><b>支付宝扫码支付 ¥' + C.price + '</b></div>'; }
+    if (!hasQr) {
+      html = '<div class="qr-empty"><b>收款方式尚未配置</b>购买入口正在接入中，当前可先免费试用，或下载试用版确认需求。这里不会放置假二维码，也不会伪造支付成功。</div>';
+    }
+    qr.innerHTML = html;
+    $$('img[data-qr]', qr).forEach(function (img) {
+      img.addEventListener('error', function () {
+        img.style.display = 'none';
+        var t = document.createElement('div');
+        t.className = 'm-note';
+        t.textContent = '收款码图片加载失败：请检查 config.js 里的 ' + img.getAttribute('data-qr') + ' 路径（' + img.getAttribute('src') + '）';
+        img.insertAdjacentElement('afterend', t);
+      });
+    });
+    if (hasQr) {
+      steps.innerHTML = '<ol class="m-steps">' +
+        '<li>扫码支付 <b>¥' + C.price + '</b>（<span class="muted">原价 ¥' + C.priceOriginal + '</span>），付款时备注你的邮箱或手机号。</li>' +
+        '<li>保存<b>付款凭证截图</b>' + (C.contact || C.contactEmail ? '，发给卖家（' + esc([C.contact, C.contactEmail].filter(Boolean).join(' / ')) + '）' : '') + '。</li>' +
+        '<li>人工核对后发放 <b>图匠PixBatch-Pro.html</b> 单文件，双击即可使用。</li></ol>';
+      note.innerHTML = '<strong>请知悉：</strong>本站未接入自动验单，属于<b>凭付款凭证人工发放</b>，不是付款后自动到账；' + esc(C.deliveryNote);
+    } else {
+      steps.innerHTML = '';
+      note.innerHTML = '当前尚未开放购买，请先使用免费试用版；购买入口开放后会显示在这里。';
+    }
+    if (C.contact || C.contactEmail) {
+      contact.hidden = false;
+      contact.innerHTML = '联系卖家：' + (C.contact ? esc(C.contact) + '　' : '') + (C.contactEmail ? '<a href="mailto:' + esc(C.contactEmail) + '">' + esc(C.contactEmail) + '</a>' : '');
+    } else {
+      contact.hidden = true;
+    }
+  }
+
+  var lastFocus = null;
+  function openCheckout() {
+    buildCheckout();
+    lastFocus = document.activeElement;
+    var m = $('#checkoutModal');
+    m.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var f = m.querySelector('button, a');
+    if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  function closeCheckout() {
+    var m = $('#checkoutModal');
+    if (m.hidden) return;
+    m.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) { closeCheckout(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeCheckout();
+  });
+})();
+</script>
+<script>
+/* v2.1 演示视频：静音、循环、不自动下载；进入视口后尝试静音自动播放，移动端/被拦截时点击播放 */
+(function () {
+  var v = document.getElementById('demoVideo'), btn = document.getElementById('demoPlay'), wrap = v && v.parentElement;
+  if (!v) return;
+  v.muted = true; v.volume = 0;
+  function sync() { if (wrap) wrap.classList.toggle('playing', !v.paused && !v.ended); }
+  function play() { v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+  if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); play(); });
+  v.addEventListener('click', function () { if (v.paused) play(); else v.pause(); });
+  v.addEventListener('play', sync); v.addEventListener('pause', sync); v.addEventListener('ended', sync);
+  v.addEventListener('error', function () { if (wrap) wrap.classList.add('no-video'); }, true);
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (en.isIntersecting && v.paused && v.preload !== 'none' && !v.dataset.userPaused) play();
+      });
+    }, { threshold: 0.45 });
+    io.observe(v);
+  }
+  v.addEventListener('pause', function () { if (v.currentTime > 0.2) v.dataset.userPaused = '1'; });
+})();
+</script>
+</body>
+</html>

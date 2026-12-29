@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="图匠 PixBatch favicon">
+  <defs>
+    <linearGradient id="pixbatch-favicon-gradient" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#pixbatch-favicon-gradient)"/>
+  <circle cx="43" cy="20" r="4" fill="#0B0D12"/>
+  <polyline points="12,44 23,31 31,39 39,30 52,44" fill="none" stroke="#0B0D12" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

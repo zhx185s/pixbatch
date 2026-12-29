@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 160" width="720" height="160" role="img" aria-label="图匠 PixBatch，批量修图，一次买断，数据不出本机">
+  <defs>
+    <linearGradient id="pixbatch-lockup-gradient" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(28 28) scale(1.083333)">
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#pixbatch-lockup-gradient)"/>
+    <circle cx="43.2" cy="19.8" r="4.1" fill="#0B0D12"/>
+    <polyline points="11,45 23,30 31,39 39,29 53,45" fill="none" stroke="#0B0D12" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="154" y="82" font-family="'Noto Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="52" font-weight="800" letter-spacing="1" fill="#E8ECF4">图匠</text>
+  <text x="272" y="79" font-family="'Noto Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="28" font-weight="600" letter-spacing="0.4" fill="#98A2B6">PixBatch</text>
+  <text x="156" y="126" font-family="'Noto Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="24" font-weight="400" letter-spacing="0.5" fill="#98A2B6">批量修图，一次买断，数据不出本机</text>
+</svg>
